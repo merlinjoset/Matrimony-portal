@@ -23,6 +23,7 @@ import type {
   ProfileDetail,
   ProfileListItem,
   ProfileStats,
+  ProfileInsights,
   ProfileStatus,
   UpdateProfileInput,
 } from "./types";
@@ -390,6 +391,14 @@ export const api = {
 
   getVerifyQueue(): Promise<VerifyQueueItem[]> {
     return http<VerifyQueueItem[]>(`/admin/verify-queue`);
+  },
+
+  getProfileInsights(days: number | null, gender: "Male" | "Female" | null): Promise<ProfileInsights> {
+    const q = new URLSearchParams();
+    if (days) q.set("days", String(days));
+    if (gender) q.set("gender", gender);
+    const qs = q.toString();
+    return http<ProfileInsights>(`/admin/insights${qs ? `?${qs}` : ""}`);
   },
 
   getChecklist(): Promise<Record<number, string[]>> {

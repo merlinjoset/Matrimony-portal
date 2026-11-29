@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
+  BarChart3,
   ShieldCheck,
   Users,
   Heart,
@@ -36,6 +37,7 @@ function initials(name: string): string {
 
 const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/insights", label: "Profile Dashboard", icon: BarChart3 },
   { href: "/admin/verify", label: "Verification Queue", icon: ShieldCheck },
   { href: "/admin/checklists", label: "Approval Checklist", icon: ListChecks },
   { href: "/admin/approvers", label: "Approvers by Level", icon: UserCheck },

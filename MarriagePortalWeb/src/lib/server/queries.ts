@@ -23,6 +23,8 @@ import type {
   ProfileDetail,
   ProfileListItem,
   ProfileStats,
+  ProfileInsights,
+  InsightProfile,
   SubmitterDetails,
   SuccessStory,
   UpdateProfileInput,
@@ -200,6 +202,102 @@ export async function getStats(): Promise<ProfileStats> {
     suspended: by["Suspended"] ?? 0,
     brides: Number(g.brides),
     grooms: Number(g.grooms),
+  };
+}
+
+/**
+ * Count a member opening someone else's profile, once per profile, member and UAE day (a repeat
+ * on the same day only bumps "ViewCount"). Never throws: a failed count must not break the page.
+ */
+export async function recordProfileView(profileId: string, viewerMemberId: string): Promise<void> {
+  try {
+    await sql`
+      INSERT INTO "TblProfileViews" ("ProfileId", "ViewerMemberId", "ViewDate")
+      VALUES (${profileId}, ${viewerMemberId}, (now() AT TIME ZONE 'Asia/Dubai')::date)
+      ON CONFLICT ("ProfileId", "ViewerMemberId", "ViewDate")
+      DO UPDATE SET "ViewCount" = "TblProfileViews"."ViewCount" + 1, "LastViewedAt" = now()`;
+  } catch (e) {
+    console.error("recordProfileView failed", e);
+  }
+}
+
+/**
+ * Admin Profile Dashboard: the profiles with the most contact/photo requests, views and
+ * expressions of interest, over the last `days` days (null = all time), optionally for one gender.
+ * Only live (not deleted) profiles are listed.
+ */
+export async function getProfileInsights(days: number | null, gender: "Male" | "Female" | null, limit = 10): Promise<ProfileInsights> {
+  const since = days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000) : null;
+  const sinceDay = since ? sql`AND v."ViewDate" >= (${since}::timestamptz AT TIME ZONE 'Asia/Dubai')::date` : sql``;
+  const sinceReq = since ? sql`AND c."CreatedAt" >= ${since}` : sql``;
+  const sinceInt = since ? sql`AND i."CreatedAt" >= ${since}` : sql``;
+  const g = gender ? sql`AND p."Gender" = ${gender}` : sql``;
+
+  const profileCols = sql`p."Id" AS "ProfileId", p."FullName", p."ReferenceId", p."Gender", p."Congregation", p."Status", p."MainPhotoUrl"`;
+  const toItem = (r: Record<string, unknown>, detail: string): InsightProfile => ({
+    profileId: r.ProfileId as string,
+    fullName: (r.FullName as string) ?? "",
+    referenceId: (r.ReferenceId as string) ?? "",
+    gender: (r.Gender as string) ?? null,
+    congregation: (r.Congregation as string) ?? null,
+    status: (r.Status as string) ?? null,
+    mainPhotoUrl: (r.MainPhotoUrl as string) ?? null,
+    count: Number(r.n),
+    detail,
+  });
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  const [contacted, viewed, interest, totals, first] = await Promise.all([
+    // Contact-number and photo requests received (withdrawn ones excluded)
+    sql`
+      SELECT ${profileCols}, count(*)::int AS n,
+             count(*) FILTER (WHERE c."RequestType" = 'Photo')::int AS photo,
+             count(*) FILTER (WHERE coalesce(c."RequestType", 'Contact') <> 'Photo')::int AS contact,
+             count(*) FILTER (WHERE c."Status" = 'Approved')::int AS approved
+      FROM "TblContactRequests" c JOIN "TblProfiles" p ON p."Id" = c."ProfileId"
+      WHERE c."IsDeleted" = false AND c."Status" <> 'Cancelled' AND p."IsDeleted" = false ${sinceReq} ${g}
+      GROUP BY p."Id" ORDER BY n DESC, approved DESC, p."FullName" LIMIT ${limit}`,
+    // Views: different members who opened the profile, then total opens
+    sql`
+      SELECT ${profileCols}, count(DISTINCT v."ViewerMemberId")::int AS n, sum(v."ViewCount")::int AS opens
+      FROM "TblProfileViews" v JOIN "TblProfiles" p ON p."Id" = v."ProfileId"
+      WHERE p."IsDeleted" = false ${sinceDay} ${g}
+      GROUP BY p."Id" ORDER BY n DESC, opens DESC, p."FullName" LIMIT ${limit}`,
+    // Expressions of interest received
+    sql`
+      SELECT ${profileCols}, count(*)::int AS n,
+             count(*) FILTER (WHERE i."Status" = 'Accepted')::int AS accepted,
+             count(*) FILTER (WHERE i."Status" = 'Awaiting')::int AS pending,
+             count(*) FILTER (WHERE i."Status" = 'Declined')::int AS declined
+      FROM "TblInterests" i JOIN "TblProfiles" p ON p."Id" = i."ToProfileId"
+      WHERE i."IsDeleted" = false AND p."IsDeleted" = false ${sinceInt} ${g}
+      GROUP BY p."Id" ORDER BY n DESC, accepted DESC, p."FullName" LIMIT ${limit}`,
+    sql`
+      SELECT
+        (SELECT coalesce(sum(v."ViewCount"), 0)::int FROM "TblProfileViews" v JOIN "TblProfiles" p ON p."Id" = v."ProfileId"
+          WHERE p."IsDeleted" = false ${sinceDay} ${g}) AS views,
+        (SELECT count(DISTINCT v."ViewerMemberId")::int FROM "TblProfileViews" v JOIN "TblProfiles" p ON p."Id" = v."ProfileId"
+          WHERE p."IsDeleted" = false ${sinceDay} ${g}) AS viewers,
+        (SELECT count(*)::int FROM "TblContactRequests" c JOIN "TblProfiles" p ON p."Id" = c."ProfileId"
+          WHERE c."IsDeleted" = false AND c."Status" <> 'Cancelled' AND p."IsDeleted" = false ${sinceReq} ${g}) AS requests,
+        (SELECT count(*)::int FROM "TblInterests" i JOIN "TblProfiles" p ON p."Id" = i."ToProfileId"
+          WHERE i."IsDeleted" = false AND p."IsDeleted" = false ${sinceInt} ${g}) AS interests`,
+    sql`SELECT to_char(min("ViewDate"), 'YYYY-MM-DD') AS d FROM "TblProfileViews"`,
+  ]);
+
+  const t = totals[0] ?? {};
+  return {
+    days,
+    gender,
+    totals: { views: Number(t.views ?? 0), viewers: Number(t.viewers ?? 0), requests: Number(t.requests ?? 0), interests: Number(t.interests ?? 0) },
+    viewsTrackedSince: (first[0]?.d as string) ?? null,
+    mostContacted: contacted.map((r) =>
+      toItem(r, `${r.photo} photo · ${r.contact} contact · ${r.approved} approved`)),
+    mostViewed: viewed.map((r) =>
+      toItem(r, plural(Number(r.opens), "view", "views") + " in total")),
+    mostInterest: interest.map((r) =>
+      toItem(r, [[r.accepted, "accepted"], [r.pending, "pending"], [r.declined, "declined"]]
+        .filter(([n]) => Number(n) > 0).map(([n, w]) => `${n} ${w}`).join(" · "))),
   };
 }
 

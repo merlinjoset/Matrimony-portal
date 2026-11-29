@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ProfileDetailView } from "@/components/profile-detail-view";
 import { MemberGate } from "@/components/member-gate";
-import { getProfile, memberHasApprovedProfile, viewableGenderFor } from "@/lib/server/queries";
+import { getProfile, memberHasApprovedProfile, recordProfileView, viewableGenderFor } from "@/lib/server/queries";
 import { getMemberSession } from "@/lib/server/member-session";
 import { requireAdmin } from "@/lib/server/guard";
 
@@ -32,6 +32,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
     if (!isOwner) {
       const g = await viewableGenderFor(memberId!);
       if (g && p.gender !== g) notFound();
+      // Count the view for the admin Profile Dashboard (owners and admins are not counted).
+      await recordProfileView(p.id, memberId!);
     }
   }
   // The photo is private: never send the URL in the page payload. The client reveals it

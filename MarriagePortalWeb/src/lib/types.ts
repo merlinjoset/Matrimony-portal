@@ -117,6 +117,30 @@ export interface ProfileStats {
   grooms: number; // Male profiles
 }
 
+/** One profile in a Profile Dashboard top list. */
+export interface InsightProfile {
+  profileId: string;
+  fullName: string;
+  referenceId: string;
+  gender: string | null;
+  congregation: string | null;
+  status: string | null;
+  mainPhotoUrl: string | null;
+  count: number; // the number the list is ranked by
+  detail: string; // a short breakdown, e.g. "8 photo · 4 contact · 6 approved"
+}
+
+/** Admin Profile Dashboard: the most contacted, viewed and expressed-interest profiles. */
+export interface ProfileInsights {
+  days: number | null; // null = all time
+  gender: "Male" | "Female" | null; // null = brides and grooms
+  totals: { views: number; viewers: number; requests: number; interests: number };
+  viewsTrackedSince: string | null; // first day views were recorded (YYYY-MM-DD), null if none yet
+  mostContacted: InsightProfile[];
+  mostViewed: InsightProfile[];
+  mostInterest: InsightProfile[];
+}
+
 export interface MemberValidation {
   valid: boolean;
   memberId: string | null;
