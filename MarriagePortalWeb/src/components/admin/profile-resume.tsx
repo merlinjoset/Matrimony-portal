@@ -174,7 +174,7 @@ export function ProfileResume({ p, backHref }: { p: OwnProfileDetail; backHref: 
 
           <Section title="Partner expectations" cols={4}>
             <Field label="Expectations" value={p.expectations} wide />
-            <Field label="Preferred caste" value={p.partnerCaste === "Caste No Bar" ? "Caste no bar" : p.partnerCaste} />
+            <Field label="Preferred caste" value={isCasteUndisclosed(p.partnerCaste) ? "Prefer not to disclose" : p.partnerCaste} />
             <Field label="Preferred denomination" value={p.partnerDenomination === "Any" ? "Any denomination" : p.partnerDenomination} />
             <Field label="Preferred education" value={p.partnerEducation} />
             <Field label="Preferred profession" value={p.partnerProfession} />

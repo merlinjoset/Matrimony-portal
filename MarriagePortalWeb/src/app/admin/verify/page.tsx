@@ -19,6 +19,7 @@ import {
 import { AdminHeader, Avatar } from "@/components/admin/admin-ui";
 import { api } from "@/lib/api";
 import { APPROVAL_CHECKLIST, LEVEL_LABEL, type CurrentAdmin, type VerifyQueueItem } from "@/lib/types";
+import { isCasteUndisclosed } from "@/lib/caste";
 
 const ROLE_RANK: Record<string, number> = {
   "Office Staff": 1, Moderator: 1, "Parish Presbyter": 2, "Diocese Admin": 3, "Super Admin": 3,
@@ -240,7 +241,7 @@ export default function VerifyQueue() {
                             <dt className="text-muted-foreground">Expects</dt>
                             <dd className="font-medium">{m.expectations || "-"}</dd>
                             <dt className="text-muted-foreground">Caste</dt>
-                            <dd className="font-medium">{m.partnerCaste === "Caste No Bar" ? "Caste no bar" : (m.partnerCaste || "-")}</dd>
+                            <dd className="font-medium">{isCasteUndisclosed(m.partnerCaste) ? "Prefer not to disclose" : (m.partnerCaste || "-")}</dd>
                             <dt className="text-muted-foreground">Denom.</dt>
                             <dd className="font-medium">{m.partnerDenomination === "Any" ? "Any denomination" : (m.partnerDenomination || "-")}</dd>
                             <dt className="text-muted-foreground">Education</dt>

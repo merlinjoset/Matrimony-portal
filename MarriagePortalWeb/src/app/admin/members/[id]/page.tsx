@@ -303,7 +303,7 @@ export default function AdminMemberDetail() {
               <Separator className="my-3" />
               <dl>
                 <Row label="Expectations" value={p.expectations} />
-                <Row label="Preferred caste" value={p.partnerCaste === "Caste No Bar" ? "Caste no bar" : p.partnerCaste} />
+                <Row label="Preferred caste" value={isCasteUndisclosed(p.partnerCaste) ? "Prefer not to disclose" : p.partnerCaste} />
                 <Row label="Preferred denomination" value={p.partnerDenomination === "Any" ? "Any denomination" : p.partnerDenomination} />
                 <Row label="Preferred education" value={p.partnerEducation} />
                 <Row label="Preferred profession" value={p.partnerProfession} />

@@ -1001,19 +1001,19 @@ export default function RegisterPage() {
               <Field label={t("l_partner_caste")}>
                 <Input
                   list="caste-options"
-                  value={form.partnerCaste === "Caste No Bar" ? "" : (form.partnerCaste ?? "")}
-                  disabled={form.partnerCaste === "Caste No Bar"}
+                  value={isCasteUndisclosed(form.partnerCaste) ? "" : (form.partnerCaste ?? "")}
+                  disabled={isCasteUndisclosed(form.partnerCaste)}
                   onChange={(e) => set("partnerCaste", e.target.value)}
                   placeholder={t("ph_partner_caste")}
                 />
                 <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted-foreground">
                   <input
                     type="checkbox"
-                    checked={form.partnerCaste === "Caste No Bar"}
-                    onChange={(e) => set("partnerCaste", e.target.checked ? "Caste No Bar" : "")}
+                    checked={isCasteUndisclosed(form.partnerCaste)}
+                    onChange={(e) => set("partnerCaste", e.target.checked ? CASTE_UNDISCLOSED : "")}
                     className="size-3.5 accent-[maroon]"
                   />
-                  {t("caste_no_bar")}
+                  {t("caste_undisclosed")}
                 </label>
               </Field>
               <Field label={t("l_partner_denom")}>
