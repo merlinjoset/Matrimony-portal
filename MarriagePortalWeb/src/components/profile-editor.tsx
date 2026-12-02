@@ -28,6 +28,7 @@ import {
   type SubmitterDetails,
   type UpdateProfileInput,
 } from "@/lib/types";
+import { CASTE_UNDISCLOSED, isCasteUndisclosed } from "@/lib/caste";
 
 const empty: UpdateProfileInput = {
   createdFor: "Self",
@@ -593,8 +594,8 @@ export function ProfileEditor({ initial, onSave, onSaved, cancelHref, reverifyNo
             <Field label={`${t("l_caste")} *`}>
               <Input
                 list="caste-options"
-                value={form.caste === "Caste No Bar" ? "" : (form.caste ?? "")}
-                disabled={form.caste === "Caste No Bar"}
+                value={isCasteUndisclosed(form.caste) ? "" : (form.caste ?? "")}
+                disabled={isCasteUndisclosed(form.caste)}
                 onChange={(e) => set("caste", e.target.value)}
                 placeholder={t("ph_caste")}
               />
@@ -604,11 +605,11 @@ export function ProfileEditor({ initial, onSave, onSaved, cancelHref, reverifyNo
               <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted-foreground">
                 <input
                   type="checkbox"
-                  checked={form.caste === "Caste No Bar"}
-                  onChange={(e) => set("caste", e.target.checked ? "Caste No Bar" : "")}
+                  checked={isCasteUndisclosed(form.caste)}
+                  onChange={(e) => set("caste", e.target.checked ? CASTE_UNDISCLOSED : "")}
                   className="size-3.5 accent-[maroon]"
                 />
-                {t("caste_no_bar")}
+                {t("caste_undisclosed")}
               </label>
             </Field>
             <Field label={`${t("l_native")} *`}>

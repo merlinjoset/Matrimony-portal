@@ -23,6 +23,7 @@ import { api } from "@/lib/api";
 import { youtubeId } from "@/lib/video";
 import { parseSiblings } from "@/lib/siblings";
 import type { ProfileDetail, ProfileStatus } from "@/lib/types";
+import { isCasteUndisclosed } from "@/lib/caste";
 
 const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
@@ -216,7 +217,7 @@ export default function AdminMemberDetail() {
                 <Row label="Age / Height" value={[p.age ? `${p.age} yrs` : null, p.height].filter(Boolean).join(" · ")} />
                 <Row label="Marital status" value={p.maritalStatus} />
                 <Row label="Mother tongue" value={p.motherTongue} />
-                <Row label="Caste" value={p.caste} />
+                <Row label="Caste" value={isCasteUndisclosed(p.caste) ? "Prefer not to disclose" : p.caste} />
                 <Row label="Native place" value={p.nativePlace} />
                 <Row label="Location" value={p.city} />
               </dl>

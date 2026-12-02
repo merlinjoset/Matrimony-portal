@@ -35,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { isCasteUndisclosed } from "@/lib/caste";
 
 function initials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -433,7 +434,7 @@ function ProfileDetailContent({ p, hasPhoto }: { p: ProfileDetail; hasPhoto: boo
               <Row label={t("d_marital")} value={p.maritalStatus} />
               <Row label={t("d_location")} value={p.city} />
               <Row label={t("d_mtongue")} value={p.motherTongue} />
-              <Row label={t("l_caste")} value={p.caste} />
+              <Row label={t("l_caste")} value={isCasteUndisclosed(p.caste) ? t("caste_undisclosed") : p.caste} />
               <Row label={t("l_native")} value={p.nativePlace} />
             </dl>
           </Card>

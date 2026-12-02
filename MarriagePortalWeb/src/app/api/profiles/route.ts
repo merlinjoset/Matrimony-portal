@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   if (mm < 0 || (mm === 0 && now.getDate() < dob.getDate())) age--;
   if (age < 21) return new Response("The person must be at least 21 years old.", { status: 400 });
 
-  if (!dto.caste || !dto.caste.trim()) return new Response("Caste is required (or choose 'Caste no bar').", { status: 400 });
+  if (!dto.caste || !dto.caste.trim()) return new Response("Caste is required (or tick 'Prefer not to disclose').", { status: 400 });
   if (!dto.nativePlace || !dto.nativePlace.trim()) return new Response("Native place is required.", { status: 400 });
   // A photo of the person being listed is mandatory (mirrors the client-side rule).
   if (!(await isStoredPhotoUrl(dto.mainPhotoUrl))) return new Response("A photo of the person being listed is required.", { status: 400 });
