@@ -430,7 +430,8 @@ function ProfileDetailContent({ p, hasPhoto }: { p: ProfileDetail; hasPhoto: boo
             <h3 className="text-lg font-semibold text-maroon">{t("d_basic")}</h3>
             <Separator className="my-3" />
             <dl>
-              <Row label={t("d_age_height")} value={[p.age ? `${p.age} ${t("yrs")}` : null, p.height].filter(Boolean).join(" · ")} />
+              <Row label={t("d_age")} value={p.age ? `${p.age} ${t("yrs")}` : null} />
+              <Row label={t("l_height")} value={p.height} />
               <Row label={t("d_marital")} value={p.maritalStatus} />
               <Row label={t("d_location")} value={p.city} />
               <Row label={t("d_mtongue")} value={p.motherTongue} />

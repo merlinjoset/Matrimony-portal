@@ -213,8 +213,14 @@ export default function AdminMemberDetail() {
                 <Row label="Email" value={p.email} />
                 <Row label="Created for" value={p.createdFor} />
                 <Row label="Looking for" value={p.lookingFor} />
-                <Row label="Date of birth" value={p.dateOfBirth ? new Date(p.dateOfBirth).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : null} />
-                <Row label="Age / Height" value={[p.age ? `${p.age} yrs` : null, p.height].filter(Boolean).join(" · ")} />
+                <Row
+                  label="Date of birth / Age"
+                  value={[
+                    p.dateOfBirth ? new Date(p.dateOfBirth).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : null,
+                    p.age ? `${p.age} yrs` : null,
+                  ].filter(Boolean).join(" · ")}
+                />
+                <Row label="Height" value={p.height} />
                 <Row label="Marital status" value={p.maritalStatus} />
                 <Row label="Mother tongue" value={p.motherTongue} />
                 <Row label="Caste" value={isCasteUndisclosed(p.caste) ? "Prefer not to disclose" : p.caste} />
