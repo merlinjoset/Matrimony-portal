@@ -28,7 +28,7 @@ import { useT } from "@/lib/i18n";
 import { useMemberShortlist } from "@/lib/member-shortlist";
 import { joinSalary } from "@/lib/salary";
 import { CONGREGATIONS, COUNTRY_CODES, CURRENCIES, DENOMINATIONS, type CreateProfileInput, type Gender, type MemberValidation, type SubmitterDetails } from "@/lib/types";
-import { CASTE_UNDISCLOSED, isCasteUndisclosed } from "@/lib/caste";
+import { CASTE_NO_BAR, CASTE_UNDISCLOSED, isCasteUndisclosed, isPartnerCasteNoBar } from "@/lib/caste";
 
 const empty: CreateProfileInput = {
   membershipNo: "",
@@ -1001,19 +1001,19 @@ export default function RegisterPage() {
               <Field label={t("l_partner_caste")}>
                 <Input
                   list="caste-options"
-                  value={isCasteUndisclosed(form.partnerCaste) ? "" : (form.partnerCaste ?? "")}
-                  disabled={isCasteUndisclosed(form.partnerCaste)}
+                  value={isPartnerCasteNoBar(form.partnerCaste) ? "" : (form.partnerCaste ?? "")}
+                  disabled={isPartnerCasteNoBar(form.partnerCaste)}
                   onChange={(e) => set("partnerCaste", e.target.value)}
                   placeholder={t("ph_partner_caste")}
                 />
                 <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted-foreground">
                   <input
                     type="checkbox"
-                    checked={isCasteUndisclosed(form.partnerCaste)}
-                    onChange={(e) => set("partnerCaste", e.target.checked ? CASTE_UNDISCLOSED : "")}
+                    checked={isPartnerCasteNoBar(form.partnerCaste)}
+                    onChange={(e) => set("partnerCaste", e.target.checked ? CASTE_NO_BAR : "")}
                     className="size-3.5 accent-[maroon]"
                   />
-                  {t("caste_undisclosed")}
+                  {t("caste_no_bar")}
                 </label>
               </Field>
               <Field label={t("l_partner_denom")}>

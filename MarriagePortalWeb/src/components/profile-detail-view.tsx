@@ -35,7 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { isCasteUndisclosed } from "@/lib/caste";
+import { isCasteUndisclosed, isPartnerCasteNoBar } from "@/lib/caste";
 
 function initials(name: string) {
   return name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -449,7 +449,7 @@ function ProfileDetailContent({ p, hasPhoto }: { p: ProfileDetail; hasPhoto: boo
               <Row label={t("d_congregation")} value={p.congregation} />
               <Row label={t("d_walk")} value={p.aboutFaith} />
               <Row label={t("d_expect")} value={p.expectations} />
-              <Row label={t("l_partner_caste")} value={isCasteUndisclosed(p.partnerCaste) ? t("caste_undisclosed") : p.partnerCaste} />
+              <Row label={t("l_partner_caste")} value={isPartnerCasteNoBar(p.partnerCaste) ? t("caste_no_bar") : p.partnerCaste} />
               <Row label={t("l_partner_denom")} value={p.partnerDenomination === "Any" ? t("o_any_denom") : p.partnerDenomination} />
               <Row label={t("l_partner_edu")} value={p.partnerEducation} />
               <Row label={t("l_partner_prof")} value={p.partnerProfession} />

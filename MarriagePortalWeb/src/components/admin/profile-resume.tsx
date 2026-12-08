@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { parseSiblings } from "@/lib/siblings";
 import type { OwnProfileDetail } from "@/lib/types";
-import { isCasteUndisclosed } from "@/lib/caste";
+import { isCasteUndisclosed, isPartnerCasteNoBar } from "@/lib/caste";
 
 /**
  * Printable one-page profile resume (bio-data) for a single listing, used by the admin-only
@@ -174,7 +174,7 @@ export function ProfileResume({ p, backHref }: { p: OwnProfileDetail; backHref: 
 
           <Section title="Partner expectations" cols={4}>
             <Field label="Expectations" value={p.expectations} wide />
-            <Field label="Preferred caste" value={isCasteUndisclosed(p.partnerCaste) ? "Prefer not to disclose" : p.partnerCaste} />
+            <Field label="Preferred caste" value={isPartnerCasteNoBar(p.partnerCaste) ? "Caste no bar" : p.partnerCaste} />
             <Field label="Preferred denomination" value={p.partnerDenomination === "Any" ? "Any denomination" : p.partnerDenomination} />
             <Field label="Preferred education" value={p.partnerEducation} />
             <Field label="Preferred profession" value={p.partnerProfession} />

@@ -43,7 +43,7 @@ export interface ProfileDetail extends ProfileListItem {
   localReferenceContact: string | null; // admin-only
   aboutFaith: string | null;
   expectations: string | null;
-  partnerCaste: string | null; // preferred caste for the partner, or "Prefer Not to Disclose"
+  partnerCaste: string | null; // preferred caste for the partner, or "Caste No Bar"
   partnerDenomination: string | null; // preferred denomination for the partner, or "Any"
   partnerEducation: string | null; // preferred education in a partner
   partnerProfession: string | null; // preferred profession in a partner

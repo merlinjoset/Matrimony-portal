@@ -23,7 +23,7 @@ import { api } from "@/lib/api";
 import { youtubeId } from "@/lib/video";
 import { parseSiblings } from "@/lib/siblings";
 import type { ProfileDetail, ProfileStatus } from "@/lib/types";
-import { isCasteUndisclosed } from "@/lib/caste";
+import { isCasteUndisclosed, isPartnerCasteNoBar } from "@/lib/caste";
 
 const initials = (n: string) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
@@ -309,7 +309,7 @@ export default function AdminMemberDetail() {
               <Separator className="my-3" />
               <dl>
                 <Row label="Expectations" value={p.expectations} />
-                <Row label="Preferred caste" value={isCasteUndisclosed(p.partnerCaste) ? "Prefer not to disclose" : p.partnerCaste} />
+                <Row label="Preferred caste" value={isPartnerCasteNoBar(p.partnerCaste) ? "Caste no bar" : p.partnerCaste} />
                 <Row label="Preferred denomination" value={p.partnerDenomination === "Any" ? "Any denomination" : p.partnerDenomination} />
                 <Row label="Preferred education" value={p.partnerEducation} />
                 <Row label="Preferred profession" value={p.partnerProfession} />
