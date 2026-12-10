@@ -33,6 +33,7 @@ export interface ProfileDetail extends ProfileListItem {
   maritalStatus: string;
   motherTongue: string;
   caste: string | null;
+  casteHidden: boolean; // "Prefer not to disclose": other members do not see the caste
   nativePlace: string | null;
   homeParish: string;
   presbyterName: string | null; // admin-only; stripped from member-facing payloads
@@ -235,6 +236,7 @@ export interface CreateProfileInput {
   maritalStatus: string;
   motherTongue: string;
   caste?: string | null;
+  casteHidden?: boolean;
   nativePlace?: string | null;
   denomination: string;
   homeParish: string;

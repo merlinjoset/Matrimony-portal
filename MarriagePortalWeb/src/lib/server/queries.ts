@@ -29,7 +29,7 @@ import type {
   SuccessStory,
   UpdateProfileInput,
 } from "@/lib/types";
-import { normalizeOwnCaste, normalizePartnerCaste } from "@/lib/caste";
+import { isOldUndisclosedMarker, normalizePartnerCaste, ownCasteValue } from "@/lib/caste";
 
 // ---------- helpers ----------
 function computeAge(dob: unknown): number | null {
@@ -89,7 +89,8 @@ function toDetail(r: Row): ProfileDetail {
     email: s(r.Email),
     maritalStatus: r.MaritalStatus as string,
     motherTongue: r.MotherTongue as string,
-    caste: normalizeOwnCaste(s(r.Caste)),
+    caste: ownCasteValue(s(r.Caste)),
+    casteHidden: r.CasteHidden === true || isOldUndisclosedMarker(s(r.Caste)),
     nativePlace: s(r.NativePlace),
     homeParish: r.HomeParish as string,
     presbyterName: s(r.PresbyterName),
@@ -123,7 +124,7 @@ function toDetail(r: Row): ProfileDetail {
 }
 
 const LIST_COLS = sql`"Id","ReferenceId","OwnerMemberId","FullName","Gender","DateOfBirth","Height","Denomination","Congregation","Education","Profession","City","MainPhotoUrl","Status","TestimonyStatus","CreatedAt"`;
-const DETAIL_COLS = sql`"Id","ReferenceId","OwnerMemberId","MembershipNo","CreatedFor","LookingFor","Mobile","Mobile2","Email","FullName","Gender","DateOfBirth","Height","MaritalStatus","MotherTongue","Caste","NativePlace","Denomination","HomeParish","Congregation","PresbyterName","PresbyterContact","RefereeName","RefereeContact","LocalReferenceName","LocalReferenceContact","AboutFaith","Expectations","PartnerCaste","PartnerDenomination","PartnerEducation","PartnerProfession","Education","Profession","City","Salary","Company","WorkLocation","FatherName","FatherOccupation","MotherName","MotherOccupation","SiblingsDetails","Testimony","TestimonyVideoUrl","MarriageDate","TestimonyStatus","SubmitterDetails","MainPhotoUrl","Status","StatusNote","ApprovalLevel","CreatedAt"`;
+const DETAIL_COLS = sql`"Id","ReferenceId","OwnerMemberId","MembershipNo","CreatedFor","LookingFor","Mobile","Mobile2","Email","FullName","Gender","DateOfBirth","Height","MaritalStatus","MotherTongue","Caste","CasteHidden","NativePlace","Denomination","HomeParish","Congregation","PresbyterName","PresbyterContact","RefereeName","RefereeContact","LocalReferenceName","LocalReferenceContact","AboutFaith","Expectations","PartnerCaste","PartnerDenomination","PartnerEducation","PartnerProfession","Education","Profession","City","Salary","Company","WorkLocation","FatherName","FatherOccupation","MotherName","MotherOccupation","SiblingsDetails","Testimony","TestimonyVideoUrl","MarriageDate","TestimonyStatus","SubmitterDetails","MainPhotoUrl","Status","StatusNote","ApprovalLevel","CreatedAt"`;
 
 // ---------- profiles ----------
 export interface ProfileQuery {
@@ -302,6 +303,11 @@ export async function getProfileInsights(days: number | null, gender: "Male" | "
   };
 }
 
+/** "Prefer not to disclose" chosen (an old form may still send the old marker as the caste). */
+function casteHiddenValue(dto: { caste?: string | null; casteHidden?: boolean }): boolean {
+  return dto.casteHidden === true || isOldUndisclosedMarker(dto.caste);
+}
+
 /** Distinct caste values already on file, for the registration/edit autocomplete. */
 export async function getDistinctCastes(): Promise<string[]> {
   const rows = await sql`
@@ -323,13 +329,13 @@ export async function createProfile(dto: CreateProfileInput, ownerMemberId: stri
   await sql`
     INSERT INTO "TblProfiles"
       ("Id","ReferenceId","MembershipNo","OwnerMemberId","CreatedFor","LookingFor","Mobile","Mobile2","Email","FullName","Gender",
-       "DateOfBirth","Height","MaritalStatus","MotherTongue","Caste","NativePlace","Denomination","HomeParish","Congregation","PresbyterName","PresbyterContact","RefereeName","RefereeContact","LocalReferenceName","LocalReferenceContact","AboutFaith","Expectations",
+       "DateOfBirth","Height","MaritalStatus","MotherTongue","Caste","CasteHidden","NativePlace","Denomination","HomeParish","Congregation","PresbyterName","PresbyterContact","RefereeName","RefereeContact","LocalReferenceName","LocalReferenceContact","AboutFaith","Expectations",
        "PartnerCaste","PartnerDenomination","PartnerEducation","PartnerProfession","Education","Profession","City","Salary","Company","WorkLocation","FatherName","FatherOccupation","MotherName","MotherOccupation","SiblingsDetails","SubmitterDetails","MainPhotoUrl","Status","CreatedAt","IsDeleted")
     VALUES
       (${id}, ${referenceId}, ${dto.membershipNo ?? null}, ${ownerMemberId}, ${dto.createdFor ?? "Self"},
        ${dto.lookingFor ?? "Bride"}, ${dto.mobile ?? ""}, ${dto.mobile2 ?? null}, ${dto.email ?? null}, ${dto.fullName}, ${dto.gender},
        ${dto.dateOfBirth ?? null}, ${dto.height ?? null}, ${dto.maritalStatus ?? "Never married"},
-       ${dto.motherTongue ?? "Tamil"}, ${normalizeOwnCaste(dto.caste)}, ${dto.nativePlace ?? null}, ${dto.denomination ?? "CSI"}, ${dto.homeParish ?? ""},
+       ${dto.motherTongue ?? "Tamil"}, ${ownCasteValue(dto.caste)}, ${casteHiddenValue(dto)}, ${dto.nativePlace ?? null}, ${dto.denomination ?? "CSI"}, ${dto.homeParish ?? ""},
        ${dto.congregation ?? "Dubai"}, ${dto.presbyterName ?? null}, ${dto.presbyterContact ?? null}, ${dto.refereeName ?? null}, ${dto.refereeContact ?? null}, ${dto.localReferenceName ?? null}, ${dto.localReferenceContact ?? null}, ${dto.aboutFaith ?? null}, ${dto.expectations ?? null},
        ${normalizePartnerCaste(dto.partnerCaste)}, ${dto.partnerDenomination ?? null}, ${dto.partnerEducation ?? null}, ${dto.partnerProfession ?? null}, ${dto.education ?? null},
        ${dto.profession ?? null}, ${dto.city ?? null}, ${dto.salary ?? null}, ${dto.company ?? null}, ${dto.workLocation ?? null},
@@ -778,7 +784,8 @@ export async function updateProfile(
       "Height" = ${dto.height ?? null},
       "MaritalStatus" = ${dto.maritalStatus ?? "Never married"},
       "MotherTongue" = ${dto.motherTongue ?? "Tamil"},
-      "Caste" = ${normalizeOwnCaste(dto.caste)},
+      "Caste" = ${ownCasteValue(dto.caste)},
+      "CasteHidden" = ${casteHiddenValue(dto)},
       "NativePlace" = ${dto.nativePlace ?? null},
       "Denomination" = ${dto.denomination ?? "CSI"},
       "HomeParish" = ${dto.homeParish ?? ""},
@@ -853,7 +860,8 @@ export async function adminUpdateProfile(
       "Height" = ${dto.height ?? null},
       "MaritalStatus" = ${dto.maritalStatus ?? "Never married"},
       "MotherTongue" = ${dto.motherTongue ?? "Tamil"},
-      "Caste" = ${normalizeOwnCaste(dto.caste)},
+      "Caste" = ${ownCasteValue(dto.caste)},
+      "CasteHidden" = ${casteHiddenValue(dto)},
       "NativePlace" = ${dto.nativePlace ?? null},
       "Denomination" = ${dto.denomination ?? "CSI"},
       "HomeParish" = ${dto.homeParish ?? ""},

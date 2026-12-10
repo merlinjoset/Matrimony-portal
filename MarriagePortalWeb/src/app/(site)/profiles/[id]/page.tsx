@@ -21,8 +21,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const p = await getProfile(id);
   if (!p) notFound();
 
+  const isOwner = !isAdmin && p.ownerMemberId === memberId;
   if (!isAdmin) {
-    const isOwner = p.ownerMemberId === memberId;
     const canView = isOwner || (await memberHasApprovedProfile(memberId!));
     if (!canView) {
       // Signed-in member without an approved profile, viewing someone else - show the gate, no data.
@@ -41,5 +41,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const hasPhoto = !!p.mainPhotoUrl;
   // Photo, contact number and presbyter details are private on the member-facing page - never
   // ship them in the payload (the photo/number are revealed only via the approval flow).
-  return <ProfileDetailView p={{ ...p, mainPhotoUrl: null, membershipNo: null, mobile: null, mobile2: null, dateOfBirth: null, presbyterName: null, presbyterContact: null, refereeName: null, refereeContact: null, localReferenceName: null, localReferenceContact: null, submitterDetails: null }} hasPhoto={hasPhoto} />;
+  // A caste the owner chose not to disclose is never sent to other members (the owner and admins see it).
+  const caste = isAdmin || isOwner || !p.casteHidden ? p.caste : null;
+  return <ProfileDetailView p={{ ...p, caste, mainPhotoUrl: null, membershipNo: null, mobile: null, mobile2: null, dateOfBirth: null, presbyterName: null, presbyterContact: null, refereeName: null, refereeContact: null, localReferenceName: null, localReferenceContact: null, submitterDetails: null }} hasPhoto={hasPhoto} />;
 }

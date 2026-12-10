@@ -28,7 +28,7 @@ import {
   type SubmitterDetails,
   type UpdateProfileInput,
 } from "@/lib/types";
-import { CASTE_NO_BAR, CASTE_UNDISCLOSED, isCasteUndisclosed, isPartnerCasteNoBar } from "@/lib/caste";
+import { CASTE_NO_BAR, isOldUndisclosedMarker, isPartnerCasteNoBar, ownCasteValue } from "@/lib/caste";
 
 const empty: UpdateProfileInput = {
   createdFor: "Self",
@@ -43,6 +43,7 @@ const empty: UpdateProfileInput = {
   maritalStatus: "Never married",
   motherTongue: "Tamil",
   caste: "",
+  casteHidden: false,
   nativePlace: "",
   denomination: "CSI",
   homeParish: "",
@@ -233,6 +234,7 @@ export function ProfileEditor({ initial, onSave, onSaved, cancelHref, reverifyNo
       maritalStatus: p.maritalStatus || "Never married",
       motherTongue: p.motherTongue || "Tamil",
       caste: p.caste ?? "",
+      casteHidden: p.casteHidden,
       nativePlace: p.nativePlace ?? "",
       denomination: p.denomination || "CSI",
       homeParish: p.homeParish ?? "",
@@ -314,7 +316,7 @@ export function ProfileEditor({ initial, onSave, onSaved, cancelHref, reverifyNo
     if (!form.fullName.trim()) return toast.error(t("toast_name"));
     if (!form.dateOfBirth) return toast.error(t("dob_req"));
     if ((ageOf(form.dateOfBirth) ?? 0) < MIN_AGE) return toast.error(t("dob_min"));
-    if (!form.caste?.trim()) return toast.error(t("caste_req"));
+    if (!ownCasteValue(form.caste)) return toast.error(t("caste_req"));
     if (!form.nativePlace?.trim()) return toast.error(t("native_req"));
     if (form.congregation === "Other" && !form.refereeName?.trim()) return toast.error(t("referee_name_req"));
     if (form.congregation === "Other" && !form.refereeContact?.trim()) return toast.error(t("referee_contact_req"));
@@ -594,23 +596,39 @@ export function ProfileEditor({ initial, onSave, onSaved, cancelHref, reverifyNo
             <Field label={`${t("l_caste")} *`}>
               <Input
                 list="caste-options"
-                value={isCasteUndisclosed(form.caste) ? "" : (form.caste ?? "")}
-                disabled={isCasteUndisclosed(form.caste)}
-                onChange={(e) => set("caste", e.target.value)}
+                value={isOldUndisclosedMarker(form.caste) ? "" : (form.caste ?? "")}
+                onChange={(e) => {
+                  // An old "Prefer not to disclose" marker in place of the caste: keep it hidden while typing.
+                  if (isOldUndisclosedMarker(form.caste)) set("casteHidden", true);
+                  set("caste", e.target.value);
+                }}
                 placeholder={t("ph_caste")}
               />
               <datalist id="caste-options">
                 {casteList.map((c) => <option key={c} value={c} />)}
               </datalist>
-              <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={isCasteUndisclosed(form.caste)}
-                  onChange={(e) => set("caste", e.target.checked ? CASTE_UNDISCLOSED : "")}
-                  className="size-3.5 accent-[maroon]"
-                />
-                {t("caste_undisclosed")}
-              </label>
+              <div role="radiogroup" aria-label={t("l_caste")} className="mt-1.5 space-y-1 text-[12.5px] text-muted-foreground">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    name="caste-visibility"
+                    checked={!(form.casteHidden || isOldUndisclosedMarker(form.caste))}
+                    onChange={() => set("casteHidden", false)}
+                    className="size-3.5 accent-[maroon]"
+                  />
+                  {t("caste_show")}
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    name="caste-visibility"
+                    checked={!!(form.casteHidden || isOldUndisclosedMarker(form.caste))}
+                    onChange={() => set("casteHidden", true)}
+                    className="size-3.5 accent-[maroon]"
+                  />
+                  {t("caste_hide")}
+                </label>
+              </div>
             </Field>
             <Field label={`${t("l_native")} *`}>
               <Input value={form.nativePlace ?? ""} onChange={(e) => set("nativePlace", e.target.value)} placeholder={t("ph_native")} />

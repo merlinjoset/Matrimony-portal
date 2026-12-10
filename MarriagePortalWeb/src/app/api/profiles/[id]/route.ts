@@ -33,6 +33,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       ? profile
       : {
           ...profile,
+          // A caste the owner chose not to disclose is not sent to other members.
+          caste: profile.ownerMemberId === memberId || !profile.casteHidden ? profile.caste : null,
           membershipNo: null,
           mobile: null,
           mobile2: null,
